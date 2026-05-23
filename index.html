@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Team Warriors</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050a07;
+            --surface-color: #0a1710;
+            --border-color: #143621;
+            --primary-green: #22c55e;
+            --primary-glow: rgba(34, 197, 94, 0.4);
+            --text-light: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== ADDED: Scanline overlay for retro-cyber feel ===== */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.03) 2px,
+                rgba(0,0,0,0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ===== ADDED: Noise texture overlay ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 128px 128px;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        nav, header.hero, main.container, .modal-overlay {
+            position: relative;
+            z-index: 1;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: rgba(5, 10, 7, 0.85);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            /* ADDED: top glow line */
+            box-shadow: 0 1px 0 var(--border-color), 0 0 30px rgba(34, 197, 94, 0.05);
+        }
+
+        /* ADDED: animated nav underline glow */
+        nav::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-green), transparent);
+            animation: navGlow 4s ease-in-out infinite;
+        }
+        @keyframes navGlow {
+            0%, 100% { width: 80px; opacity: 0.4; }
+            50% { width: 300px; opacity: 1; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s;
+            /* ADDED: letter-spacing and position for underline */
+            letter-spacing: 0.5px;
+            position: relative;
+            padding-bottom: 2px;
+        }
+
+        /* ADDED: animated underline for nav links */
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 1px;
+            background: var(--primary-green);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 6px var(--primary-green);
+        }
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-green);
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--primary-glow);
+            margin: 0 2rem;
+            /* ADDED: pulsing glow animation */
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { text-shadow: 0 0 10px var(--primary-glow), 0 0 20px rgba(34,197,94,0.2); }
+            50% { text-shadow: 0 0 20px var(--primary-glow), 0 0 40px rgba(34,197,94,0.4), 0 0 60px rgba(34,197,94,0.15); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 12rem 1rem 10rem 1rem; 
+            position: relative;
+            background-image: 
+                linear-gradient(to bottom, rgba(5, 10, 7, 0.1) 0%, rgba(5, 10, 7, 1) 100%),
+                url('image_67d616.jpg');
+            background-size: cover;
+            background-position: center top; 
+            background-repeat: no-repeat;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(9, 36, 20, 0.75);
+            mix-blend-mode: multiply;
+            z-index: 1;
+        }
+
+        /* ADDED: radial spotlight in hero */
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 800px; height: 600px;
+            background: radial-gradient(ellipse at 50% 30%, rgba(34,197,94,0.08) 0%, transparent 70%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .hero > * {
+            position: relative;
+            z-index: 2; 
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px var(--primary-glow), 0 0 40px rgba(34, 197, 94, 0.2);
+            letter-spacing: 2px;
+            /* ADDED: entrance animation */
+            animation: heroFadeIn 1.2s ease-out both;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            letter-spacing: 4px;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+            /* ADDED: entrance animation */
+            animation: heroFadeIn 1.2s 0.2s ease-out both;
+        }
+
+        @keyframes heroFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            display: inline-block;
+            background: rgba(5, 10, 7, 0.6);
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+            padding: 0.8rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px var(--primary-glow) inset, 0 5px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            font-family: 'Prompt', sans-serif;
+            /* ADDED: entrance animation + position for shine */
+            animation: heroFadeIn 1.2s 0.4s ease-out both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ADDED: shine sweep on btn */
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(34,197,94,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn:hover::before {
+            left: 150%;
+        }
+
+        .btn:hover {
+            background: var(--primary-green);
+            color: var(--bg-color);
+            box-shadow: 0 0 25px var(--primary-glow), 0 0 50px rgba(34,197,94,0.2);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: -2rem auto 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: var(--text-light);
+            /* ADDED: decorative line */
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            white-space: nowrap;
+        }
+        .section-title::before,
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color));
+        }
+        .section-title::after {
+            background: linear-gradient(90deg, var(--border-color), transparent);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        /* ADDED: section glow separator */
+        .content-grid > section {
+            position: relative;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* ADDED: corner accents on cards */
+        .card::before,
+        .card::after {
+            content: '';
+            position: absolute;
+            width: 12px; height: 12px;
+            border-color: var(--primary-green);
+            border-style: solid;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 3;
+        }
+        .card::before {
+            top: -1px; left: -1px;
+            border-width: 2px 0 0 2px;
+            border-radius: 12px 0 0 0;
+        }
+        .card::after {
+            bottom: -1px; right: -1px;
+            border-width: 0 2px 2px 0;
+            border-radius: 0 0 12px 0;
+        }
+        .card:hover::before,
+        .card:hover::after {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-green);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.15), 0 0 0 1px rgba(34,197,94,0.1);
+        }
+
+        .card-img-placeholder {
+            width: 100%;
+            background: linear-gradient(180deg, #112a1a 0%, #0a1710 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .card-img-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* ADDED: subtle color tint on img */
+            transition: transform 0.5s ease, filter 0.3s ease;
+            filter: brightness(0.9) saturate(1.1);
+        }
+        .card:hover .card-img-placeholder img {
+            transform: scale(1.04);
+            filter: brightness(1) saturate(1.2);
+        }
+
+        /* ADDED: overlay gradient on image bottom */
+        .card-img-placeholder::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 40%;
+            background: linear-gradient(to top, rgba(10,23,16,0.7), transparent);
+            pointer-events: none;
+        }
+
+        .card-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--primary-green);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            /* ADDED: subtle glow on title */
+            text-shadow: 0 0 8px rgba(34,197,94,0.3);
+        }
+
+        .card-role {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 300;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .officials-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .officials-grid .card-img-placeholder {
+            height: 250px;
+        }
+
+        .individuals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .individuals-grid .card-img-placeholder {
+            height: 150px;
+        }
+
+        .individuals-grid .card-info {
+            padding: 1rem;
+        }
+
+        .individuals-grid .card-title {
+            font-size: 1rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.5rem;
+        }
+
+        /* ADDED: glowing stats values */
+        .stats span {
+            color: rgba(34,197,94,0.7);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== ADDED: decorative section divider ===== */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 3rem 0;
+            position: relative;
+        }
+        .section-divider::before {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), var(--primary-green), var(--border-color), transparent);
+        }
+        .divider-diamond {
+            width: 8px; height: 8px;
+            background: var(--primary-green);
+            transform: rotate(45deg);
+            box-shadow: 0 0 10px var(--primary-glow);
+            flex-shrink: 0;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 2rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            border: 2px solid var(--primary-green);
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            box-shadow: 0 0 40px var(--primary-glow), 0 0 80px rgba(34,197,94,0.1), inset 0 0 40px rgba(34,197,94,0.02);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        /* ADDED: modal corner decorations */
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(34,197,94,0.1), transparent 40%, transparent 60%, rgba(34,197,94,0.05));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: var(--bg-color);
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 1.6rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(34,197,94,0.3);
+            /* touch-friendly */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            line-height: 1;
+        }
+
+        .modal-close:hover, .modal-close:active {
+            background: var(--primary-green);
+            color: var(--bg-color);
+            transform: rotate(90deg);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .modal-header {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* ADDED */
+            filter: brightness(0.85) saturate(1.1);
+        }
+
+        .modal-header-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, var(--surface-color), transparent);
+            padding: 2rem;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            text-shadow: 0 0 20px var(--primary-glow);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            font-weight: 300;
+            /* ADDED */
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+            /* ADDED: left accent border */
+            padding-left: 1rem;
+            border-left: 2px solid rgba(34,197,94,0.2);
+            transition: border-color 0.3s;
+        }
+        .detail-section:hover {
+            border-left-color: rgba(34,197,94,0.6);
+        }
+
+        .detail-section h3 {
+            font-size: 1.3rem;
+            color: var(--primary-green);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            /* ADDED */
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .detail-section h3::before {
+            content: '▶';
+            font-size: 0.8rem;
+            animation: arrowPulse 2s ease-in-out infinite;
+        }
+        @keyframes arrowPulse {
+            0%, 100% { opacity: 0.5; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(2px); }
+        }
+
+        .detail-text {
+            color: var(--text-light);
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ADDED: corner accent on stat item */
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 30px; height: 30px;
+            background: linear-gradient(135deg, rgba(34,197,94,0.1), transparent);
+            border-radius: 8px 0 0 0;
+        }
+
+        .stat-item:hover {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.1), 0 0 30px rgba(34,197,94,0.05);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            text-shadow: 0 0 10px rgba(34,197,94,0.4);
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+            /* ADDED */
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-green), #10b981);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            /* ADDED: shimmer */
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s 0.5s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+
+        .abilities-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .ability-tag {
+            background: var(--bg-color);
+            border: 1px solid var(--primary-green);
+            color: var(--primary-green);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            /* ADDED */
+            transition: all 0.25s ease;
+            cursor: default;
+        }
+        .ability-tag:hover {
+            background: rgba(34,197,94,0.1);
+            box-shadow: 0 0 12px rgba(34,197,94,0.25);
+            transform: translateY(-1px);
+        }
+
+        /* ===== CONTACT MODAL ===== */
+        .contact-modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(14px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 1.5rem;
+        }
+        .contact-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .contact-modal-box {
+            background: #0a1710;
+            border: 2px solid #22c55e;
+            border-radius: 22px;
+            padding: 2.5rem 2rem 2rem;
+            max-width: 440px; width: 100%;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(34, 197, 94, 0.2), 0 0 120px rgba(34, 197, 94, 0.07);
+            transform: scale(0.82) translateY(24px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            /* ADDED */
+            overflow: hidden;
+        }
+        /* ADDED: animated background grid on contact modal */
+        .contact-modal-box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(34,197,94,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34,197,94,0.04) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .contact-modal-box > * {
+            position: relative;
+            z-index: 1;
+        }
+        .contact-modal-overlay.active .contact-modal-box {
+            transform: scale(1) translateY(0);
+        }
+        .contact-modal-box h2 {
+            font-size: 1.5rem; font-weight: 800; color: #22c55e;
+            text-transform: uppercase; letter-spacing: 3px;
+            margin-bottom: 0.4rem;
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.6);
+        }
+        .contact-modal-box .contact-sub {
+            font-size: 0.8rem; color: #94a3b8;
+            margin-bottom: 2rem; letter-spacing: 1.5px; text-transform: uppercase;
+        }
+        .contact-options {
+            display: flex; flex-direction: column; gap: 0.85rem;
+        }
+        .contact-btn {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.9rem 1.25rem;
+            border-radius: 14px;
+            border: 1.5px solid #143621;
+            background: #050a07;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem; font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative; overflow: hidden;
+        }
+        .contact-btn::before {
+            content: ''; position: absolute; inset: 0;
+            opacity: 0; transition: opacity 0.25s ease; border-radius: 12px;
+        }
+        .contact-btn:hover {
+            transform: translateX(7px);
+            border-color: var(--cb-color);
+            box-shadow: 0 0 22px var(--cb-glow);
+        }
+        .contact-btn:hover::before { opacity: 1; }
+        .cb-icon {
+            width: 42px; height: 42px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--cb-bg); flex-shrink: 0;
+            transition: transform 0.25s ease;
+        }
+        .contact-btn:hover .cb-icon { transform: scale(1.12) rotate(-6deg); }
+        .cb-text { text-align: left; flex: 1; }
+        .cb-label { font-size: 0.68rem; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; font-weight: 400; }
+        .cb-name { font-size: 0.95rem; color: #e2e8f0; font-weight: 600; }
+        .cb-arrow { color: #94a3b8; font-size: 1.1rem; transition: all 0.25s ease; }
+        .contact-btn:hover .cb-arrow { color: var(--cb-color); transform: translateX(4px); }
+        .discord-btn  { --cb-color:#7289da; --cb-glow:rgba(114,137,218,0.22); --cb-bg:rgba(114,137,218,0.14); }
+        .discord-btn::before  { background: linear-gradient(90deg, rgba(114,137,218,0.08), transparent); }
+        .facebook-btn { --cb-color:#1877f2; --cb-glow:rgba(24,119,242,0.22); --cb-bg:rgba(24,119,242,0.14); }
+        .facebook-btn::before { background: linear-gradient(90deg, rgba(24,119,242,0.08), transparent); }
+        .instagram-btn{ --cb-color:#e1306c; --cb-glow:rgba(225,48,108,0.22); --cb-bg:rgba(225,48,108,0.14); }
+        .instagram-btn::before{ background: linear-gradient(90deg, rgba(225,48,108,0.08), transparent); }
+        .contact-close-btn {
+            position: absolute; top: 0.75rem; right: 0.75rem;
+            background: #050a07; border: 1.5px solid #143621;
+            color: #94a3b8; width: 44px; height: 44px; border-radius: 50%;
+            font-size: 1.3rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s ease; font-family: 'Prompt', sans-serif; line-height: 1;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .contact-close-btn:hover, .contact-close-btn:active { border-color: #22c55e; color: #22c55e; transform: rotate(90deg); }
+        .contact-divider {
+            display: flex; align-items: center; gap: 0.8rem; margin-top: 1.5rem;
+        }
+        .contact-divider::before, .contact-divider::after { content: ''; flex: 1; height: 1px; background: #143621; }
+        .contact-divider span { font-size: 0.65rem; color: #94a3b8; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; }
+
+        /* ===== ADDED: scroll reveal animation ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== ADDED: footer ===== */
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-top: 1px solid var(--border-color);
+            margin-top: 4rem;
+            position: relative;
+        }
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: 50%;
+            transform: translateX(-50%);
+            width: 100px; height: 1px;
+            background: var(--primary-green);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .footer-logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            letter-spacing: 4px;
+            margin-bottom: 0.5rem;
+            display: block;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Nav */
+            .nav-links { display: none; }
+            .logo-text { margin: 0; font-size: 1.2rem; letter-spacing: 1px; }
+            nav { padding: 1rem 1.5rem; }
+
+            /* Hero */
+            .hero { padding: 7rem 1.5rem 5rem 1.5rem; }
+            .hero h1 { font-size: 2rem; letter-spacing: 1px; }
+            .hero p { font-size: 0.85rem; letter-spacing: 2px; }
+            .btn { font-size: 0.95rem; padding: 0.7rem 2rem; }
+
+            /* Container */
+            .container { padding: 1.5rem 1rem; }
+
+            /* Section title */
+            .section-title { font-size: 1.1rem; }
+
+            /* Officials */
+            .officials-grid { grid-template-columns: 1fr; }
+            .officials-grid .card-img-placeholder { height: 220px; }
+
+            /* Individuals */
+            .individuals-grid { grid-template-columns: 1fr 1fr; }
+            .individuals-grid .card-img-placeholder { height: 130px; }
+
+            /* Modal */
+            .modal-overlay { padding: 1rem; align-items: flex-end; }
+            .modal-content {
+                border-radius: 16px 16px 0 0;
+                max-height: 92vh;
+            }
+            .modal-header { height: 180px; }
+            .modal-title { font-size: 1.3rem; }
+            .modal-subtitle { font-size: 0.75rem; }
+            .modal-body { padding: 1.25rem 1rem; }
+            .detail-section { padding-left: 0.75rem; margin-bottom: 1.5rem; }
+            .detail-section h3 { font-size: 0.8rem; }
+            .detail-text { font-size: 0.9rem; }
+
+            /* Stats grid in modal */
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            .stat-value { font-size: 1.2rem; }
+            .stat-label { font-size: 0.7rem; }
+
+            /* Ability tags */
+            .ability-tag { font-size: 0.75rem; padding: 0.4rem 0.75rem; }
+
+            /* Contact modal */
+            .contact-modal-overlay { padding: 1rem; align-items: flex-end; }
+            .contact-modal-box {
+                border-radius: 22px 22px 0 0;
+                padding: 2rem 1.25rem 2rem;
+                max-width: 100%;
+            }
+            .contact-modal-box h2 { font-size: 1.2rem; }
+
+            /* Footer */
+            footer { padding: 2rem 1rem; margin-top: 2rem; }
+        }
+
+        @media (max-width: 480px) {
+            /* Hero */
+            .hero { padding: 6rem 1rem 4rem 1rem; }
+            .hero h1 { font-size: 1.65rem; }
+            .hero p { font-size: 0.78rem; letter-spacing: 1.5px; }
+
+            /* Grids */
+            .officials-grid { grid-template-columns: 1fr; }
+            .individuals-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+            .individuals-grid .card-img-placeholder { height: 110px; }
+            .individuals-grid .card-title { font-size: 0.85rem; }
+            .individuals-grid .card-info { padding: 0.6rem; }
+            .stats { font-size: 0.65rem; }
+
+            /* Modal stats 2 col on small screen */
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+
+            /* Section divider gap */
+            .section-divider { margin: 1.5rem 0; }
+        }
+
+        /* Extra small phones */
+        @media (max-width: 360px) {
+            .hero h1 { font-size: 1.4rem; }
+            .individuals-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== ADDED: custom scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-green); }
+
+        /* ===== ADDED: selection color ===== */
+        ::selection { background: rgba(34,197,94,0.25); color: var(--primary-green); }
+    </style>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+
+    <nav>
+        <ul class="nav-links">
+            <li><a href="#" class="active">หน้าแรก</a></li>
+            <li><a href="#">ทีม</a></li>
+        </ul>
+        <div class="logo-text">GREEN TEAM</div>
+        <ul class="nav-links">
+            <li><a href="#">บุคคลต่างๆ</a></li>
+            <li><a href="#">ข่าวสาร</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <h1>Green Team<br>(กำลังทดสอบระบบ BY MONTY)</h1>
+        <p>(กำลังทดสอบระบบ BY MONTY)</p>
+        <button class="btn" onclick="openContactModal()">(กำลังทดสอบระบบ BY MONTY)</button>
+    </header>
+
+    <main class="container">
+
+        <!-- ADDED: decorative divider between hero and content -->
+        <div class="section-divider">
+            <div class="divider-diamond"></div>
+            <div class="divider-diamond"></div>
+            <div class="divider-diamond"></div>
+        </div>
+
+        <div class="content-grid">
+            
+            <section class="reveal">
+                <h2 class="section-title">ประธานสี - Green Team Officials</h2>
+                <div class="officials-grid">
+                    <div class="card" data-character="thotsakan">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1507731526773903400/S__2613275_0.jpg?ex=6a12f7e8&is=6a11a668&hm=3389ad8ff21a9b5b718890d9880f43a345c64d5c2d84eebe30a10c2183640a5a&" alt="ทศกัณฐ์ บาลี">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">สุวัตร แก่นจันทร์</div>
+                            <div class="card-role">ประธานสี - THE CHAIRMAN</div>
+                            <div class="card-desc">ประธานสีเขียวข้อมูลที่เกี่ยวกับตัวของ.</div>
+                        </div>
+                    </div>
+                    <div class="card" data-character="hanuman">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1504509678615400558/free-fire-background-xrftpoxvh075ubur.png?ex=6a127413&is=6a112293&hm=bfad96ce90564b16104d8094d48805f3864fc7f17000c444301dd06d64f32b5e&" alt="หนุมาน วายุบุตร">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">testing</div>
+                            <div class="card-role">เลขา - THE STRATEGIST</div>
+                            <div class="card-desc">The agile spirit of the wind. A masterful planner and swift executioner.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="reveal">
+                <h2 class="section-title">กำลังทดสอบระบบ BY MONTY</h2>
+                <div class="individuals-grid">
+                    <div class="card" data-character="rama">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1504509678615400558/free-fire-background-xrftpoxvh075ubur.png?ex=6a127413&is=6a112293&hm=bfad96ce90564b16104d8094d48805f3864fc7f17000c444301dd06d64f32b5e&" alt="testing">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">testing</div>
+                            <div class="stats">
+                                <span>STR: 90</span>
+                                <span>AGI: 85</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" data-character="testing">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1504509678615400558/free-fire-background-xrftpoxvh075ubur.png?ex=6a127413&is=6a112293&hm=bfad96ce90564b16104d8094d48805f3864fc7f17000c444301dd06d64f32b5e&" alt="testing">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">testing</div>
+                            <div class="stats">
+                                <span>STR: 60</span>
+                                <span>AGI: 95</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" data-character="testing">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1504509678615400558/free-fire-background-xrftpoxvh075ubur.png?ex=6a127413&is=6a112293&hm=bfad96ce90564b16104d8094d48805f3864fc7f17000c444301dd06d64f32b5e&" alt="testing">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">testing</div>
+                            <div class="stats">
+                                <span>STR: 85</span>
+                                <span>AGI: 40</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" data-character="testing">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1504509678615400558/free-fire-background-xrftpoxvh075ubur.png?ex=6a127413&is=6a112293&hm=bfad96ce90564b16104d8094d48805f3864fc7f17000c444301dd06d64f32b5e&" alt="testing">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">testing</div>
+                            <div class="stats">
+                                <span>STR: 70</span>
+                                <span>AGI: 90</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" data-character="testing">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1504509678615400558/free-fire-background-xrftpoxvh075ubur.png?ex=6a127413&is=6a112293&hm=bfad96ce90564b16104d8094d48805f3864fc7f17000c444301dd06d64f32b5e&" alt="testing">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">testing</div>
+                            <div class="stats">
+                                <span>STR: 75</span>
+                                <span>AGI: 85</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" data-character="testing">
+                        <div class="card-img-placeholder">
+                            <img src="https://cdn.discordapp.com/attachments/1495845201288237156/1504509678615400558/free-fire-background-xrftpoxvh075ubur.png?ex=6a127413&is=6a112293&hm=bfad96ce90564b16104d8094d48805f3864fc7f17000c444301dd06d64f32b5e&" alt="testing">
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">testing</div>
+                            <div class="stats">
+                                <span>STR: 80</span>
+                                <span>AGI: 88</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ADDED: footer -->
+    <footer>
+        <span class="footer-logo">GREEN TEAM</span>
+        © 2025 Green Team Warriors · All Rights Reserved
+    </footer>
+
+    <!-- Character Modal -->
+    <div class="modal-overlay" id="characterModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <img id="modalImage" src="" alt="">
+                <div class="modal-header-overlay">
+                    <div class="modal-title" id="modalTitle"></div>
+                    <div class="modal-subtitle" id="modalRole"></div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3>เรื่องราว</h3>
+                    <p class="detail-text" id="modalStory"></p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>คุณสมบัติ</h3>
+                    <div class="stats-grid" id="modalStats"></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>ความสามารถพิเศษ</h3>
+                    <div class="abilities-list" id="modalAbilities"></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>ข้อมูลเพิ่มเติม</h3>
+                    <p class="detail-text" id="modalExtra"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="contact-modal-overlay" id="contactModal">
+        <div class="contact-modal-box">
+            <button class="contact-close-btn" onclick="closeContactModal()">×</button>
+            <h2>ติดต่อเรา</h2>
+            <p class="contact-sub">เลือกช่องทางที่ต้องการ</p>
+            <div class="contact-options">
+
+                <a href="https://discord.gg/FwpEB4zew" target="_blank" class="contact-btn discord-btn">
+                    <div class="cb-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#7289da">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/>
+                        </svg>
+                    </div>
+                    <div class="cb-text">
+                        <div class="cb-label">Discord</div>
+                        <div class="cb-name">สีเขียว</div>
+                    </div>
+                    <span class="cb-arrow">→</span>
+                </a>
+
+                <a href="https://www.facebook.com/monty.ebit" target="_blank" class="contact-btn facebook-btn">
+                    <div class="cb-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#1877f2">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                    </div>
+                    <div class="cb-text">
+                        <div class="cb-label">Facebook</div>
+                        <div class="cb-name">monty xi</div>
+                    </div>
+                    <span class="cb-arrow">→</span>
+                </a>
+
+                <a href="https://www.instagram.com/monty_x1x/" target="_blank" class="contact-btn instagram-btn">
+                    <div class="cb-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24">
+                            <defs>
+                                <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#f09433"/>
+                                    <stop offset="25%" stop-color="#e6683c"/>
+                                    <stop offset="50%" stop-color="#dc2743"/>
+                                    <stop offset="75%" stop-color="#cc2366"/>
+                                    <stop offset="100%" stop-color="#bc1888"/>
+                                </linearGradient>
+                            </defs>
+                            <path fill="url(#ig-grad)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </div>
+                    <div class="cb-text">
+                        <div class="cb-label">Instagram</div>
+                        <div class="cb-name">@monty_x1x</div>
+                    </div>
+                    <span class="cb-arrow">→</span>
+                </a>
+
+            </div>
+            <div class="contact-divider"><span>GREEN TEAM WARRIORS</span></div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลตัวละครทั้งหมด
+        const charactersData = {
+            thotsakan: {
+                name: 'สุวัตร แก่นจันทร์ (SUWAT KAENCHAN)',
+                role: 'ประธานสี - THE CHAIRMAN',
+                image: 'https://cdn.discordapp.com/attachments/1495845201288237156/1507731526773903400/S__2613275_0.jpg?ex=6a12f7e8&is=6a11a668&hm=3389ad8ff21a9b5b718890d9880f43a345c64d5c2d84eebe30a10c2183640a5a&',
+                story: 'ควยไอวิวไอบ้าไออ้วนควาย',
+                stats: [
+                    { label: 'ความสูง', value: 175, max: 200 },
+                    { label: 'น้ำหนัก', value: 86, max: 100 },
+                    { label: 'ความตั้งใจ', value: 85, max: 100 },
+                    { label: 'รับแรงกดดัน', value: 92, max: 100 },
+                    { label: 'การวางแผน', value: 65, max: 100 },
+                    { label: 'ภาวะผู้นำ', value: 90, max: 100 }
+                ],
+                abilities: ['testing', 'testing', 'testing', 'testing', 'testing', 'testing'],
+                extra: 'ควยไอวิวไอบ้าไออ้วนควาย'
+            },
+            hanuman: {
+                name: 'หนุมาน วายุบุตร (Hanuman Vayuputra)',
+                role: 'เลขา - THE STRATEGIST',
+                image: 'https://picsum.photos/400/300?random=2',
+                story: 'บุตรแห่งเทพแห่งลม ผู้มีความว่องไวที่สุดในบรรดานักรบทั้งหลาย หนุมานเป็นทั้งนักรบผู้กล้าและนักยุทธศาสตร์ผู้ชาญฉลาด ด้วยความภักดีอันแน่วแน่และไหวพริบที่รวดเร็ว ทำให้เป็นที่พึ่งของทีมในทุกสถานการณ์ ความสามารถในการเปลี่ยนขนาดร่างกายและบินได้ทำให้เป็นทั้งผู้สื่อสารและลูกสอดลับที่ดีที่สุด',
+                stats: [
+                    { label: 'พลัง', value: 88, max: 100 },
+                    { label: 'ความเร็ว', value: 97, max: 100 },
+                    { label: 'เวทมนตร์', value: 70, max: 100 },
+                    { label: 'ความเฉลียวฉลาด', value: 90, max: 100 },
+                    { label: 'ความทนทาน', value: 85, max: 100 },
+                    { label: 'ความภักดี', value: 100, max: 100 }
+                ],
+                abilities: ['บินด้วยลม', 'เปลี่ยนขนาดร่าง', 'พลังไพศาล', 'ความเร็วสุดขั้ว', 'พลังลม', 'อมตะ'],
+                extra: 'หนุมานได้รับพรให้มีพลังอมตะและความแข็งแกร่งไร้ขีดจำกัด ในบทบาทเลขาทีม เขารับผิดชอบการวางแผนกลยุทธ์และประสานงานระหว่างสมาชิกทั้งหมด ด้วยความเฉลียวฉลาดและความรวดเร็วในการตัดสินใจ'
+            },
+            rama: {
+                name: 'พระราม (Rama)',
+                role: 'องคมนตรี - The Righteous Archer',
+                image: 'https://picsum.photos/400/300?random=3',
+                story: 'เจ้าชายแห่งอโยธยา ผู้มีธนูศักดิ์สิทธิ์ที่ไม่เคยพลาดเป้า พระรามเป็นสัญลักษณ์ของความชอบธรรมและคุณธรรม ทักษะการยิงธนูของเขาไม่มีใครเทียบได้ และการตัดสินใจของเขาอิงจากความยุติธรรมเสมอ ในทีมสีเขียว พระรามเป็นผู้ให้คำแนะนำด้านจริยธรรมและเป็นนักรบหัวหอกในการต่อสู้',
+                stats: [
+                    { label: 'พลัง', value: 90, max: 100 },
+                    { label: 'ความเร็ว', value: 85, max: 100 },
+                    { label: 'การยิงธนู', value: 100, max: 100 },
+                    { label: 'ความเฉลียวฉลาด', value: 88, max: 100 },
+                    { label: 'ความทนทาน', value: 87, max: 100 },
+                    { label: 'คุณธรรม', value: 100, max: 100 }
+                ],
+                abilities: ['ธนูศักดิ์สิทธิ์', 'ลูกธนูไฟ', 'การยิงแม่นยำ', 'วิสัยทัศน์กว้างไกล', 'ภาวะผู้นำ', 'การต่อสู้ประชิด'],
+                extra: 'ธนูของพระรามถูกมอบจากเทพเจ้า สามารถยิงทะลุทุกสิ่งและไม่เคยพลาดเป้า ความซื่อสัตย์และความกล้าหาญของพระรามเป็นแรงบันดาลใจให้กับทีม ในการแข่งขัน เขามักเป็นผู้ที่ทีมพึ่งพาในช่วงวิกฤต'
+            },
+            supanmatcha: {
+                name: 'สุพรรณมัจฉา (Supanmatcha)',
+                role: 'นางเงือกนักรบ - The Aquatic Warrior',
+                image: 'https://picsum.photos/400/300?random=4',
+                story: 'ธิดาของทศกัณฐ์ผู้งดงาม ครึ่งนางเงือกครึ่งยักษ์ สุพรรณมัจฉามีความสามารถพิเศษในการควบคุมน้ำและสิ่งมีชีวิตใต้ทะเล ความว่องไวของเธอในน้ำไม่มีใครเทียบได้ และด้วยความงามอันเย้ายวน เธอสามารถหลอกล่อศัตรูได้อย่างง่ายดาย ในทีม เธอเป็นผู้เชี่ยวชาญด้านการจารกรรมและการต่อสู้ระยะประชิด',
+                stats: [
+                    { label: 'พลัง', value: 60, max: 100 },
+                    { label: 'ความเร็ว', value: 95, max: 100 },
+                    { label: 'เวทมนตร์น้ำ', value: 92, max: 100 },
+                    { label: 'ความเฉลียวฉลาด', value: 85, max: 100 },
+                    { label: 'เสน่ห์', value: 98, max: 100 },
+                    { label: 'ความคล่องแคล่ว', value: 97, max: 100 }
+                ],
+                abilities: ['ควบคุมน้ำ', 'การว่ายน้ำเหนือธรรมชาติ', 'เสน่ห์มหาเสน่ห์', 'สื่อสารกับสัตว์ทะเล', 'ฟองสบู่พิษ', 'คลื่นยักษ์'],
+                extra: 'สุพรรณมัจฉาสามารถหายใจได้ทั้งในน้ำและบนบก ความเร็วของเธอในน้ำเพิ่มขึ้น 200% และสามารถเรียกสัตว์ทะเลมาช่วยเหลือได้ ในการแข่งขันที่มีกิจกรรมเกี่ยวกับน้ำ ทีมของเรามีความได้เปรียบอย่างมาก'
+            },
+            giant: {
+                name: 'ยักษ์น้อย (Minor Giant)',
+                role: 'นักรบหน้าแรก - The Vanguard',
+                image: 'https://picsum.photos/400/300?random=5',
+                story: 'ยักษ์รุ่นเยาว์ผู้มีร่างกายแข็งแรงและพลังมหาศาล แม้จะเรียกว่า "น้อย" แต่ขนาดและพลังของเขานั้นยิ่งใหญ่มาก ด้วยความซื่อสัตย์และความกล้าหาญ ยักษ์น้อยมักเป็นผู้นำหน้าในการรุกและเป็นกำแพงป้องกันทีม ความแข็งแกร่งของเขาทำให้สามารถยกของหนักและทำลายสิ่งกีดขวางได้อย่างง่ายดาย',
+                stats: [
+                    { label: 'พลัง', value: 85, max: 100 },
+                    { label: 'ความเร็ว', value: 40, max: 100 },
+                    { label: 'ความทนทาน', value: 95, max: 100 },
+                    { label: 'ความเฉลียวฉลาด', value: 50, max: 100 },
+                    { label: 'การป้องกัน', value: 92, max: 100 },
+                    { label: 'ความกล้า', value: 90, max: 100 }
+                ],
+                abilities: ['พลังมหาศาล', 'ผิวหนังเหล็ก', 'กระแทกพื้น', 'ปาหินหนัก', 'คำรามน่ากลัว', 'ทนทานต่อเวทมนตร์'],
+                extra: 'ยักษ์น้อยสามารถยกน้ำหนักได้ถึง 10 ตัน และผิวหนังของเขาแข็งเหมือนเหล็ก ทำให้ฟันได้ยาก แม้จะเคลื่อนไหวช้า แต่เมื่อเริ่มวิ่งแล้วจะหยุดยาก เป็นพลังหลักในการทำลายสิ่งกีดขวางและปกป้องเพื่อนร่วมทีม'
+            },
+            monkey: {
+                name: 'ลิงนักรบ (Monkey Warrior)',
+                role: 'สายลับ - The Scout',
+                image: 'https://picsum.photos/400/300?random=6',
+                story: 'นักรบลิงผู้ว่องไวและมีไหวพริบสูง เป็นสายลับและผู้สื่อสารหลักของทีม ด้วยความสามารถในการปีนป่าย กระโดด และเคลื่อนไหวในพื้นที่แคบๆ ทำให้เป็นผู้สอดแนมที่ดีเยี่ยม อาวุธคือไม้คทาและเล่ห์กลต่างๆ ที่ทำให้ศัตรูสับสน',
+                stats: [
+                    { label: 'พลัง', value: 70, max: 100 },
+                    { label: 'ความเร็ว', value: 90, max: 100 },
+                    { label: 'ความคล่องแคล่ว', value: 98, max: 100 },
+                    { label: 'ความเฉลียวฉลาด', value: 82, max: 100 },
+                    { label: 'ความลับ', value: 95, max: 100 },
+                    { label: 'การปีนป่าย', value: 100, max: 100 }
+                ],
+                abilities: ['ปีนป่ายเหนือธรรมชาติ', 'กระโดดสูง', 'เล่ห์กล', 'ไม้คทาวิเศษ', 'หลบหลีก', 'ตั้งกับดัก'],
+                extra: 'ลิงนักรบสามารถปีนไปบนพื้นผิวใดก็ได้และกระโดดได้ไกลถึง 30 เมตร ความสามารถในการซ่อนตัวและเก็บข้อมูลทำให้เป็นสายลับที่ดีที่สุด ในการแข่งขันที่ต้องการข้อมูลหรือการสอดแนม ทีมพึ่งพาเขาเป็นหลัก'
+            },
+            warrior: {
+                name: 'นักรบหญิง (Female Warrior)',
+                role: 'นักรบดาบคู่ - The Dual Blade',
+                image: 'https://picsum.photos/400/300?random=7',
+                story: 'นักรบหญิงผู้เชี่ยวชาญการใช้ดาบคู่ ด้วยความรวดเร็วและแม่นยำ เธอสามารถโจมตีศัตรูได้พร้อมกันหลายตัว ความกล้าหาญและความมั่นใจของเธอสร้างแรงบันดาลใจให้กับทีม เธอเป็นผู้เชี่ยวชาญในการต่อสู้ระยะประชิดและการต่อสู้กลุ่ม',
+                stats: [
+                    { label: 'พลัง', value: 75, max: 100 },
+                    { label: 'ความเร็ว', value: 85, max: 100 },
+                    { label: 'ทักษะดาบ', value: 93, max: 100 },
+                    { label: 'ความเฉลียวฉลาด', value: 80, max: 100 },
+                    { label: 'ความทนทาน', value: 78, max: 100 },
+                    { label: 'ความแม่นยำ', value: 90, max: 100 }
+                ],
+                abilities: ['ดาบคู่', 'หมุนฟาด', 'การป้องกันสมบูรณ์', 'ตัดต่อเนื่อง', 'การหลบหลีก', 'การโจมตีกลุ่ม'],
+                extra: 'นักรบหญิงได้รับการฝึกฝนมาตั้งแต่เด็ก ทำให้มีทักษะการใช้ดาบระดับปรมาจารย์ ดาบคู่ของเธอทำจากเหล็กพิเศษที่เบาและแข็งแกร่ง สามารถตัดทะลุเกราะหนาได้ ในการต่อสู้กลุ่ม เธอสามารถต่อกรกับศัตรูหลายตนพร้อมกันได้'
+            },
+            ongkot: {
+                name: 'องคต (Ongkot)',
+                role: 'นักรบทรงพลัง - The Fierce Warrior',
+                image: 'https://picsum.photos/400/300?random=8',
+                story: 'บุตรของทศกัณฐ์ ผู้มีพลังและความดุดันไม่แพ้บิดา องคตเป็นนักรบที่แข็งแกร่งและมีความมั่นใจสูง เป็นผู้นำในการรุกและสร้างความกลัวให้ศัตรู ด้วยหอกศักดิ์สิทธิ์และพลังเวทมนตร์ เขาสามารถสู้รบได้ทั้งระยะไกลและระยะใกล้',
+                stats: [
+                    { label: 'พลัง', value: 80, max: 100 },
+                    { label: 'ความเร็ว', value: 88, max: 100 },
+                    { label: 'เวทมนตร์', value: 85, max: 100 },
+                    { label: 'ความเฉลียวฉลาด', value: 75, max: 100 },
+                    { label: 'ความทนทาน', value: 83, max: 100 },
+                    { label: 'ความดุดัน', value: 95, max: 100 }
+                ],
+                abilities: ['หอกเวท', 'ไฟยักษ์', 'บินได้', 'เปลี่ยนร่าง', 'คำรามสะท้านฟ้า', 'ทนไฟ'],
+                extra: 'องคตได้รับพลังจากบิดาและได้ฝึกฝนจนเป็นนักรบที่น่าเกรงขาม หอกของเขาถูกเสกด้วยเวทมนตร์ไฟ สามารถเผาทุกสิ่งที่สัมผัส ความกล้าหาญและความดุดันของเขาทำให้เป็นนักรบหน้าแรกที่ทีมพึ่งพา'
+            }
+        };
+
+        // ฟังก์ชันเปิด Modal
+        function openModal(characterId) {
+            const char = charactersData[characterId];
+            if (!char) return;
+
+            document.getElementById('modalImage').src = char.image;
+            document.getElementById('modalTitle').textContent = char.name;
+            document.getElementById('modalRole').textContent = char.role;
+            document.getElementById('modalStory').textContent = char.story;
+            document.getElementById('modalExtra').textContent = char.extra;
+
+            const statsHTML = char.stats.map(stat => `
+                <div class="stat-item">
+                    <div class="stat-label">${stat.label}</div>
+                    <div class="stat-value">${stat.value}</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill" style="width: ${(stat.value / stat.max) * 100}%"></div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('modalStats').innerHTML = statsHTML;
+
+            const abilitiesHTML = char.abilities.map(ability => 
+                `<span class="ability-tag">${ability}</span>`
+            ).join('');
+            document.getElementById('modalAbilities').innerHTML = abilitiesHTML;
+
+            document.getElementById('characterModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ฟังก์ชันปิด Modal
+        function closeModal() {
+            document.getElementById('characterModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ฟังก์ชัน Contact Modal
+        function openContactModal() {
+            document.getElementById('contactModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeContactModal() {
+            document.getElementById('contactModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // เพิ่ม Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // เปิด modal เมื่อกดการ์ด
+            document.querySelectorAll('.card[data-character]').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const characterId = this.getAttribute('data-character');
+                    openModal(characterId);
+                });
+            });
+
+            // ปิด modal เมื่อแตะ overlay (แก้บัค iOS)
+            const charModal = document.getElementById('characterModal');
+            charModal.addEventListener('click', function(e) {
+                if (e.target === charModal) closeModal();
+            });
+            charModal.addEventListener('touchend', function(e) {
+                if (e.target === charModal) { e.preventDefault(); closeModal(); }
+            });
+
+            const contactModal = document.getElementById('contactModal');
+            contactModal.addEventListener('click', function(e) {
+                if (e.target === contactModal) closeContactModal();
+            });
+            contactModal.addEventListener('touchend', function(e) {
+                if (e.target === contactModal) { e.preventDefault(); closeContactModal(); }
+            });
+
+            // ปุ่ม X ทำงานได้บน touch ด้วย
+            document.querySelectorAll('.modal-close').forEach(btn => {
+                btn.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    closeModal();
+                });
+            });
+            document.querySelectorAll('.contact-close-btn').forEach(btn => {
+                btn.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    closeContactModal();
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeContactModal();
+                }
+            });
+
+            // ADDED: Scroll reveal observer
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry, i) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.classList.add('visible');
+                        }, i * 120);
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+            // ADDED: staggered card reveal
+            document.querySelectorAll('.card').forEach((card, i) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease, border-color 0.3s, box-shadow 0.3s';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 300 + i * 80);
+            });
+        });
+    </script>
+
+    <script>
+        // Particle background
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const COLORS = [
+            'rgba(34, 197, 94, VAL)',
+            'rgba(16, 185, 129, VAL)',
+            'rgba(74, 222, 128, VAL)',
+            'rgba(134, 239, 172, VAL)',
+        ];
+
+        const particles = [];
+        const PARTICLE_COUNT = 120;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: Math.random() * 2.5 + 0.5,
+                speedX: (Math.random() - 0.5) * 0.4,
+                speedY: (Math.random() - 0.5) * 0.4,
+                opacity: Math.random() * 0.7 + 0.1,
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                pulse: Math.random() * Math.PI * 2,
+                pulseSpeed: Math.random() * 0.02 + 0.005,
+            });
+        }
+
+        function drawLines() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        const alpha = (1 - dist / 120) * 0.15;
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(34, 197, 94, ${alpha})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawLines();
+
+            particles.forEach(p => {
+                p.pulse += p.pulseSpeed;
+                const glowSize = p.r + Math.sin(p.pulse) * 1.5;
+                const alpha = p.opacity * (0.7 + Math.sin(p.pulse) * 0.3);
+
+                const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowSize * 4);
+                gradient.addColorStop(0, p.color.replace('VAL', alpha));
+                gradient.addColorStop(1, p.color.replace('VAL', '0'));
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, glowSize * 4, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, glowSize, 0, Math.PI * 2);
+                ctx.fillStyle = p.color.replace('VAL', alpha);
+                ctx.fill();
+
+                p.x += p.speedX;
+                p.y += p.speedY;
+
+                if (p.x < -10) p.x = canvas.width + 10;
+                if (p.x > canvas.width + 10) p.x = -10;
+                if (p.y < -10) p.y = canvas.height + 10;
+                if (p.y > canvas.height + 10) p.y = -10;
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
